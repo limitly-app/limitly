@@ -51,13 +51,15 @@ test("exchangeCode posts grant_type=authorization_code and returns tokens", asyn
     seen.push({ url, body: JSON.parse(String(init!.body)) });
     return jsonRes({ access_token: "at-1", refresh_token: "rt-1", expires_in: 3600 });
   };
-  const tokens = await exchangeCode({ code: "abc", code_verifier: "v", fetchImpl });
+  const tokens = await exchangeCode({ code: "abc", code_verifier: "v", state: "xyz", fetchImpl });
   assert.equal(tokens.access_token, "at-1");
   assert.equal(tokens.refresh_token, "rt-1");
   assert.equal(seen[0].url, TOKEN_URL);
   assert.equal(seen[0].body.grant_type, "authorization_code");
   assert.equal(seen[0].body.client_id, DEFAULT_CLIENT_ID);
   assert.equal(seen[0].body.code_verifier, "v");
+  // Claude's token endpoint requires the state from the authorize URL.
+  assert.equal(seen[0].body.state, "xyz");
   assert.equal(seen[0].body.redirect_uri, "https://platform.claude.com/oauth/code/callback");
   assert.equal(seen[0].body.redirect_uri, DEFAULT_REDIRECT_URI);
 });

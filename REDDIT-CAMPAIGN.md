@@ -25,7 +25,7 @@ So I built Limitly. It's a Claude usage tracker:
 - Weekly limit tracking
 - Per-model breakdown (how much of your life is Opus, be honest)
 - Exact reset countdown (down to the minute)
-- An amber "use it or lose it" warning when a window is about to expire with quota still in it. This alone saved me real money this month.
+- An amber "use it or lose it" warning when a window is about to expire with quota still in it. This alone saved me whole windows this month.
 - Burn-rate ETA: "at this pace you'll hit your cap at 6:04pm" — so you can decide whether to downshift models
 - Alerts when your quota resets
 
@@ -65,7 +65,7 @@ Config looks like:
 limitly statusline --format "{window_pct} | resets {reset_in} | {top_model} {top_model_pct}"
 ```
 
-(That's not the literal format string, check the README — but it's one line in your settings.)
+(Run `npx claude-usage statusline` — it outputs one line like: "5h 62% · resets 14:32 · wk 41%")
 
 There's also a full dashboard with weekly limits, per-model breakdown, reset alerts, and a 5-hour window scheduler — you can say "start my window at 9am" so the clock aligns with when you actually work instead of whenever you happened to open the app.
 
@@ -103,7 +103,7 @@ Built by a backend dev whose UI was mostly written by Claude itself. What would 
 
 ### Q: "Does it store my credentials?"
 
-> Yes — it needs your credentials to fetch your usage, and it stores them locally (like a password manager does; that's the honest answer, not going to pretend otherwise). Your usage data stays on your machine. No server-side copy of your tokens.
+> Yes — it needs your credentials to fetch your usage, and it stores them on the server (in SQLite, encrypted at rest). That's how every connected app works — same as when you link your GitHub to a CI service. You can revoke access anytime from Claude's settings. Full details in the privacy policy.
 
 ### Q: "Open source?"
 

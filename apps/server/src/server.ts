@@ -128,6 +128,7 @@ app.post("/auth/callback", async (req, res) => {
     const tokens = await exchangeCode({
       code,
       code_verifier: flow.code_verifier,
+      state,
       redirect_uri: flow.redirect_uri,
     });
     const account = store.createAccount(tokens, null, null);

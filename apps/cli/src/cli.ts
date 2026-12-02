@@ -15,7 +15,6 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import http from "node:http";
 import {
   buildAuthorizeUrl,
   exchangeCode,
@@ -69,45 +68,32 @@ async function cmdStatuslineLocal(): Promise<void> {
 }
 
 async function cmdLogin(): Promise<void> {
-  // Local loopback OAuth: claude.com shows the code; we run a tiny server on
-  // localhost:5331 and ask the user to paste the redirect (or auto-open).
-  const port = 5331;
-  const redirectUri = `http://localhost:${port}/callback`;
+  // Claude only supports its official redirect (platform.claude.com/oauth/code/
+  // callback) for this client_id: after approving, that page displays an
+  // authorization code the user pastes back here (same flow as the web app).
   const pkce = generatePkce();
   const state = Math.random().toString(36).slice(2);
   const url = buildAuthorizeUrl({
     code_challenge: pkce.code_challenge,
     state,
-    redirect_uri: redirectUri,
   });
   console.error(`Open this URL in your browser to connect Claude:\n\n${url}\n`);
-  console.error(`Waiting for callback on ${redirectUri} …`);
+  console.error(`After you approve, the page shows an authorization code. Paste it here (the part before any "#…" suffix is enough):`);
 
-  const tokens = await new Promise<{ code: string } & Record<string, string>>((resolve, reject) => {
-    const srv = http.createServer((req, res) => {
-      const u = new URL(req.url ?? "/", `http://localhost:${port}`);
-      const code = u.searchParams.get("code");
-      const st = u.searchParams.get("state");
-      if (u.pathname === "/callback" && code && st === state) {
-        res.end("Connected! You can close this tab.");
-        srv.close();
-        resolve(Object.fromEntries(u.searchParams) as { code: string } & Record<string, string>);
-      } else {
-        res.end("waiting…");
-      }
-    });
-    srv.listen(port);
-    srv.on("error", reject);
-    setTimeout(() => {
-      srv.close();
-      reject(new Error("timed out after 5 minutes"));
-    }, 5 * 60_000).unref();
+  const pasted = await new Promise<string>((resolve) => {
+    process.stdin.setEncoding("utf8");
+    process.stdin.once("data", (chunk) => resolve(String(chunk)));
   });
+  const code = pasted.split("#")[0].trim();
+  if (!code) {
+    console.error("claude-usage: no code entered.");
+    process.exit(1);
+  }
 
   const exchanged = await exchangeCode({
-    code: tokens.code,
+    code,
     code_verifier: pkce.code_verifier,
-    redirect_uri: redirectUri,
+    state,
   });
   mkdirSync(path.dirname(CONFIG_PATH), { recursive: true });
   writeFileSync(

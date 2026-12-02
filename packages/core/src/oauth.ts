@@ -19,6 +19,8 @@ export const DEFAULT_SCOPES = [
   "user:inference",
   "user:sessions:claude_code",
   "user:mcp_servers",
+  "user:file_upload",
+  "user:plugins",
 ].join(" ");
 
 export const AUTHORIZE_URL = "https://claude.com/cai/oauth/authorize";
@@ -59,6 +61,8 @@ export function buildAuthorizeUrl(opts: {
 export async function exchangeCode(opts: {
   code: string;
   code_verifier: string;
+  /** The state sent in the authorize URL. Claude's token endpoint requires it. */
+  state?: string;
   redirect_uri?: string;
   client_id?: string;
   fetchImpl?: FetchLike;
@@ -66,13 +70,14 @@ export async function exchangeCode(opts: {
   const fetchImpl = opts.fetchImpl ?? fetch;
   const res = await fetchImpl(TOKEN_URL, {
     method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json" },
+    headers: { "content-type": "application/json", accept: "application/json", "user-agent": "claude-cli/2.1.322 (external, cli)" },
     body: JSON.stringify({
       grant_type: "authorization_code",
       client_id: opts.client_id ?? DEFAULT_CLIENT_ID,
       code: opts.code,
       code_verifier: opts.code_verifier,
       redirect_uri: opts.redirect_uri ?? DEFAULT_REDIRECT_URI,
+      state: opts.state,
     }),
   });
   if (!res.ok) throw new Error(`token exchange failed: ${res.status} ${await res.text()}`);
@@ -90,7 +95,7 @@ export async function refreshTokens(opts: {
   const fetchImpl = opts.fetchImpl ?? fetch;
   const res = await fetchImpl(TOKEN_URL, {
     method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json" },
+    headers: { "content-type": "application/json", accept: "application/json", "user-agent": "claude-cli/2.1.322 (external, cli)" },
     body: JSON.stringify({
       grant_type: "refresh_token",
       client_id: opts.client_id ?? DEFAULT_CLIENT_ID,
