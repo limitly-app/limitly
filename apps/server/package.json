@@ -1,0 +1,25 @@
+{
+  "name": "@claude-usage/server",
+  "version": "0.1.0",
+  "description": "Claude usage tracker web app: OAuth flow, usage polling, dashboard, schedulers",
+  "main": "dist/src/server.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node build-client.mjs",
+    "start": "node dist/src/server.js",
+    "dev": "tsc -p tsconfig.json -w"
+  },
+  "dependencies": {
+    "@claude-usage/core": "*",
+    "express": "^4.21.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.25",
+    "@types/node": "^22.20.7",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "esbuild": "^0.25.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "claude-usage-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Free Claude usage tracker — web app + CLI for your Claude subscription limits",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "build": "npm run build -w @claude-usage/core && npm run build -w @claude-usage/server && npm run build -w @claude-usage/cli",
+    "test": "npm run build -w @claude-usage/core && npm test -w @claude-usage/core",
+    "typecheck": "tsc -b packages/core apps/server apps/cli"
+  },
+  "engines": { "node": ">=20" }
+}
